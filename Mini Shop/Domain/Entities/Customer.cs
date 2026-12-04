@@ -8,5 +8,6 @@ namespace Mini_Shop.Domain.Entities
     public class Customer:User
     {
         public CustomerStatus CustomerStatus { get; set; }
+
     }
 }

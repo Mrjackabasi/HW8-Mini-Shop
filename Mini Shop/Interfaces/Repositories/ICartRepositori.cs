@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Mini_Shop.Interfaces.Repositories
 {
-     interface ICartRepositori
+    interface ICartRepositori
     {
         Cart? FindByCustomerId(int customerId);
         void Add(Cart cart);

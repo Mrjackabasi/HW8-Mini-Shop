@@ -17,7 +17,7 @@ namespace Mini_Shop.Services.Repositories
         {
             int largestId = 0;
 
-            foreach (Order saveOrder in _storage.GetAll())
+            foreach (Order saveOrder in _storage.Get())
             {
                 if (saveOrder.Id > largestId)
                 {
@@ -28,12 +28,15 @@ namespace Mini_Shop.Services.Repositories
             order.Id = largestId + 1;
             _storage.Save(order);
         }
-
+        public List<Order> GetAll()
+        {
+            return _storage.Get();
+        }
         public List<Order> GetByCustomerId(int customerId)
         {
             List<Order> result = new List<Order>();
 
-            foreach (Order order in _storage.GetAll())
+            foreach (Order order in _storage.Get())
             {
                 if (order.CustomerId == customerId)
                 {
@@ -46,7 +49,7 @@ namespace Mini_Shop.Services.Repositories
 
         public Order GetById(int orderId)
         {
-            foreach (Order order in _storage.GetAll())
+            foreach (Order order in _storage.Get())
             {
                 if (order.Id == orderId)
                 {
@@ -55,6 +58,15 @@ namespace Mini_Shop.Services.Repositories
             }
 
             return null;
+        }
+        public bool Update(Order order)
+        {
+            List<Order> orders = _storage.Get();
+            foreach (Order current in orders)
+            {
+                if (current.Id == order.Id) { orders.Remove(current); orders.Add(order); _storage.SaveAll(orders); return true; }
+            }
+            return false;
         }
     }
 }

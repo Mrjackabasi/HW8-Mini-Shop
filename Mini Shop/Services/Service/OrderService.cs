@@ -1,4 +1,5 @@
 ﻿using Mini_Shop.Domain.Entities;
+using Mini_Shop.Domain.Enums;
 using Mini_Shop.Interfaces.Repositories;
 using Mini_Shop.Interfaces.Services;
 using Mini_Shop.Services.Repositories;
@@ -11,11 +12,12 @@ namespace Mini_Shop.Services.Service
     internal class OrderService : IOrderService
 
     {
+        private readonly IUserRepositori _userRepositori;
         private readonly IOrderRepositori _orderRepositori;
-        public OrderService(IOrderRepositori orderRepositori)
+        public OrderService(IOrderRepositori orderRepositori,IUserRepositori userRepositori)
         {
             _orderRepositori = orderRepositori;
-            
+            _userRepositori = userRepositori;
         }
         public Order CreateOrder(int customerId, List<OrderItem> items)
         {
@@ -45,8 +47,17 @@ namespace Mini_Shop.Services.Service
 
             return order;
         }
-        
 
+        public List<Order> GetAllOrders(int adminId)
+        {
+            User user=_userRepositori.FindById(adminId);
+            
+            if (user == null || user.Role !=UserRole.Admin)
+            {
+                return new List<Order>();
+            }
+            return _orderRepositori.GetAll();
+        }
 
         public List<Order> GetCustomerOrder(int customerId)
         {
@@ -74,6 +85,42 @@ namespace Mini_Shop.Services.Service
             }
 
             return order;
+        }
+
+        public bool UpdateOrderStatus(int adminId, int orderId, OrderStatus status)
+        {
+            // بررسی ادمین بودن کاربر
+            User user = _userRepositori.FindById(adminId);
+
+            if (user == null)
+            {
+                return false;
+            }
+
+            if (user.Role != UserRole.Admin)
+            {
+                return false;
+            }
+
+            // بررسی معتبر بودن وضعیت سفارش
+            if (!Enum.IsDefined(typeof(OrderStatus), status))
+            {
+                return false;
+            }
+
+            // پیدا کردن سفارش
+            Order order = _orderRepositori.GetById(orderId);
+
+            if (order == null)
+            {
+                return false;
+            }
+
+            // تغییر وضعیت سفارش
+            order.Status = status;
+
+            // ذخیره تغییرات
+            return _orderRepositori.Update(order);
         }
     }
 }

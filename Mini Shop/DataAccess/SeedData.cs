@@ -21,15 +21,36 @@ namespace Mini_Shop.DataAccess
 
         public void Initialize()
         {
-            CreateProducts();
-            CreateAdmin();
+            List<User> users=_userRepository.GetAll();
+            if(users.Count > 0) {return; }
+            Admin admin = CreateAdmin();
+
+            CreateProducts(admin.Id);
+
             CreateCustomers();
         }
 
-        private void CreateProducts()
+        private Admin CreateAdmin()
+        {
+            Admin admin = new Admin
+            {
+                UserName = "hosein",
+                Email = "hosein@gmail.com",
+                PhoneNumber = "09120000001",
+                Password = "123456",
+                AccountStatus = AccountStatus.Active,
+                Role = UserRole.Admin
+            };
+
+            _userRepository.AddUser(admin);
+
+            return admin;
+        }
+
+        private void CreateProducts(int adminId)
         {
             // Electronics
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Laptop",
                 Price = 45000000,
@@ -37,7 +58,7 @@ namespace Mini_Shop.DataAccess
                 ProductStatus = ProductStatus.InStock
             });
 
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Mobile",
                 Price = 25000000,
@@ -46,7 +67,7 @@ namespace Mini_Shop.DataAccess
             });
 
             // Clothing
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "T-Shirt",
                 Price = 500000,
@@ -54,7 +75,7 @@ namespace Mini_Shop.DataAccess
                 ProductStatus = ProductStatus.InStock
             });
 
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Jeans",
                 Price = 1200000,
@@ -63,7 +84,7 @@ namespace Mini_Shop.DataAccess
             });
 
             // Food
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Rice",
                 Price = 1500000,
@@ -71,7 +92,7 @@ namespace Mini_Shop.DataAccess
                 ProductStatus = ProductStatus.InStock
             });
 
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Chocolate",
                 Price = 250000,
@@ -80,7 +101,7 @@ namespace Mini_Shop.DataAccess
             });
 
             // Book
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Clean Code",
                 Price = 850000,
@@ -88,7 +109,7 @@ namespace Mini_Shop.DataAccess
                 ProductStatus = ProductStatus.InStock
             });
 
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "C# Programming",
                 Price = 950000,
@@ -97,7 +118,7 @@ namespace Mini_Shop.DataAccess
             });
 
             // Digital
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Windows License",
                 Price = 3000000,
@@ -105,28 +126,13 @@ namespace Mini_Shop.DataAccess
                 ProductStatus = ProductStatus.InStock
             });
 
-            _productService.AddProduct(new Product
+            _productService.AddProduct(adminId, new Product
             {
                 ProductName = "Antivirus",
                 Price = 1200000,
                 Category = Category.Digital,
                 ProductStatus = ProductStatus.InStock
             });
-        }
-
-        private void CreateAdmin()
-        {
-            Admin admin = new Admin
-            {
-                UserName = "hosein",
-                Email = "hosein@.com",
-                PhoneNumber = "09120000001",
-                Password = "123456",
-                AccountStatus = AccountStatus.Active,
-                Role = UserRole.Admin
-            };
-
-            _userRepository.AddUser(admin);
         }
 
         private void CreateCustomers()

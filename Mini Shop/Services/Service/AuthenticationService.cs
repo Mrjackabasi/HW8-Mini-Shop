@@ -13,24 +13,27 @@ namespace Mini_Shop.Services.Service
             _userService = userService;
         }
 
-        public bool Register(string username, string password)
+        public bool Register(string username, string password ,UserRole role)
         {
             if (string.IsNullOrWhiteSpace(username) ||
                 string.IsNullOrWhiteSpace(password))
             {
                 return false;
             }
-
-            Customer customer = new Customer
+            
+        
+            var user = new User
             {
                 UserName = username.Trim(),
                 Password = password,
-                Role = UserRole.Customer,
+                Role = role,
                 AccountStatus = AccountStatus.Active,
                 CustomerStatus = CustomerStatus.RegularCustomer
             };
 
-            return _userService.AddUser(customer);
+            return _userService.AddUser(user);
+
+
         }
 
         public User? Login(string username, string password)

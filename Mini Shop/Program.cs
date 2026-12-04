@@ -13,39 +13,56 @@ namespace Mini_Shop
     {
         static void Main(string[] args)
         {
+            Directory.CreateDirectory("Data");
 
-            IStorage<User> userStorage = new InMemoryStorage<User>();
-            IStorage<Product> productStorage = new InMemoryStorage<Product>();
-            IStorage<Cart> cartStorage = new InMemoryStorage<Cart>();
-            IStorage<Order> orderStorage = new InMemoryStorage<Order>();
+            IStorage<User> userStorage =
+                new FileStorage<User>("Data/Users.json");
+
+            IStorage<Product> productStorage =
+                new FileStorage<Product>("Data/Products.json");
+
+            IStorage<Cart> cartStorage =
+                new FileStorage<Cart>("Data/Carts.json");
+
+            IStorage<Order> orderStorage =
+                new FileStorage<Order>("Data/Orders.json");
 
 
-            IUserRepositori userRepository = new UserRepositori(userStorage);
-            IProductRepositori productRepository = new ProductRepositori(productStorage);
-            ICartRepositori cartRepository = new CartRepositori(cartStorage);
-            IOrderRepositori orderRepository = new OrderRepositori(orderStorage);
+            IUserRepositori userRepository =
+                new UserRepositori(userStorage);
 
-            IUserService userService = new UserService(userRepository);
+            IProductRepositori productRepository =
+                new ProductRepositori(productStorage);
+
+            ICartRepositori cartRepository =
+                new CartRepositori(cartStorage);
+
+            IOrderRepositori orderRepository =
+                new OrderRepositori(orderStorage);
+
+
+            IUserService userService =
+                new UserService(userRepository);
+
             IAuthenticationService authenticationService =
                 new AuthenticationService(userService);
 
             IProductService productService =
-                new ProductService(productRepository);
+                new ProductService(productRepository, userRepository);
 
             ICartService cartService =
                 new CartService(cartRepository, productService);
 
             IOrderService orderService =
-                new OrderService(orderRepository);
+                new OrderService(orderRepository, userRepository);
+
 
             SeedData seedData = new SeedData(
-       productService,
-       userRepository);
+                productService,
+                userRepository);
 
             seedData.Initialize();
 
-
-            SeedProducts(productService);
 
             while (true)
             {
@@ -70,12 +87,24 @@ namespace Mini_Shop
 
                         if (user != null)
                         {
-                            CustomerMenu(
-                                user,
-                                productService,
-                                cartService,
-                                orderService);
+                            if (user.Role == UserRole.Admin)
+                            {
+                                AdminMenu(
+                                    user,
+                                    productService,
+                                    userService,
+                                    orderService);
+                            }
+                            else
+                            {
+                                CustomerMenu(
+                                    user,
+                                    productService,
+                                    cartService,
+                                    orderService);
+                            }
                         }
+
                         break;
 
                     case "0":
@@ -88,7 +117,6 @@ namespace Mini_Shop
                 }
             }
         }
-
         static void Register(IAuthenticationService authenticationService)
         {
             Console.Clear();
@@ -137,6 +165,17 @@ namespace Mini_Shop
             return user;
         }
 
+   
+          static void AdminMenu(
+     User user,
+     IProductService productService,
+     IUserService userService,
+     IOrderService orderService)
+            {
+
+            }
+
+        
         static void CustomerMenu(
             User user,
             IProductService productService,
@@ -191,40 +230,6 @@ namespace Mini_Shop
             }
         }
 
-        static void SeedProducts(IProductService productService)
-        {
-            productService.AddProduct(new Product
-            {
-                ProductName = "Laptop",
-                Price = 45000000,
-                Category = Category.Digital,
-                ProductStatus = ProductStatus.InStock
-            });
-
-            productService.AddProduct(new Product
-            {
-                ProductName = "Mouse",
-                Price = 500000,
-                Category = Category.Electronics,
-                ProductStatus = ProductStatus.InStock
-            });
-
-            productService.AddProduct(new Product
-            {
-                ProductName = "Keyboard",
-                Price = 1200000,
-                Category = Category.Electronics,
-                ProductStatus = ProductStatus.InStock
-            });
-
-            productService.AddProduct(new Product
-            {
-                ProductName = "Programming Book",
-                Price = 800000,
-                Category = Category.Book,
-                ProductStatus = ProductStatus.InStock
-            });
-        }
 
         static void ShowProducts(IProductService productService)
         {

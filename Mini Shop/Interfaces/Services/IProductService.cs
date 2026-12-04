@@ -7,8 +7,10 @@ namespace Mini_Shop.Interfaces.Services
 {
      public interface IProductService
     {
-        bool AddProduct(Product product);
+        bool AddProduct(int id,Product product);
         List<Product> GetProducts();
+        bool UpdateProduct(int adminId,Product product);
+        bool DeleteProduct(int adminId,int productId);
         Product? GetProductById(int id);
     }
 }

@@ -8,6 +8,8 @@ namespace Mini_Shop.Interfaces.Repositories
      interface IProductRepositori
     {
         void Add(Product product);
+        void Update(Product product);
+        bool Delete(int id);
         List<Product> GetAll();
         Product? GetById(int id);
 

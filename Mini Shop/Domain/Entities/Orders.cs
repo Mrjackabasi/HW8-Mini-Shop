@@ -1,4 +1,6 @@
 ﻿
+using Mini_Shop.Domain.Enums;
+
 namespace Mini_Shop.Domain.Entities
 {
     public class Order : BaseEntities
@@ -6,6 +8,7 @@ namespace Mini_Shop.Domain.Entities
         public int CustomerId { get; }
 
         public DateTime OrderDate { get; }
+        public OrderStatus Status { get; set; } = OrderStatus.PendingPayment;
 
         public List<OrderItem> Items { get; set; } = new List<OrderItem>();
 
